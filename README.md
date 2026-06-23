@@ -1,29 +1,26 @@
-# Backend 2 - Product Service
+# Backend 2 — Product Service
 
-Backend en Python (Flask) para gestión de productos con base de datos MySQL.
+API REST en Python/Flask para gestión de productos. Puerto 8082, base de datos MySQL.
 
-## Características
+Al arrancar crea la tabla `products` si no existe y la puebla con 8 productos de ejemplo.
 
-- API REST para gestión de productos
-- CRUD completo de productos
-- Búsqueda por nombre, precio y stock
-- Base de datos MySQL
-- Configuración vía archivo .env
+## Endpoints
 
-## Requisitos
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/api/products` | Listar todos los productos |
+| GET | `/api/products/:id` | Obtener producto por ID |
+| GET | `/api/products/search` | Buscar por nombre, precio o stock |
+| POST | `/api/products` | Crear producto nuevo |
+| PUT | `/api/products/:id` | Actualizar producto |
+| DELETE | `/api/products/:id` | Eliminar producto |
 
-- Python 3.8 o superior
-- MySQL 8.0 o superior
-- pip
+El search acepta query params: `name`, `minPrice`, `maxPrice`, `minStock`.
 
-## Configuración
+## Variables de entorno
 
-1. Copiar el archivo de ejemplo:
-```bash
-cp .env.example .env
-```
+Crea un `.env` en la raíz:
 
-2. Editar `.env` con sus credenciales de MySQL:
 ```
 DB_HOST=localhost
 DB_PORT=3306
@@ -33,46 +30,32 @@ DB_NAME=products_db
 PORT=8082
 ```
 
-3. Crear la base de datos en MySQL:
-```sql
-CREATE DATABASE products_db;
-```
-
-## Instalación
+## Correr local
 
 ```bash
 pip install -r requirements.txt
-```
-
-## Ejecutar
-
-```bash
 python app.py
 ```
 
-El servidor iniciará en el puerto 8082.
+## Docker
 
-## Endpoints
-
-- `POST /api/products` - Crear nuevo producto
-- `GET /api/products` - Obtener todos los productos
-- `GET /api/products/{id}` - Obtener producto por ID
-- `GET /api/products/search?name=xxx` - Buscar productos por nombre
-- `GET /api/products/search?minPrice=xxx&maxPrice=yyy` - Buscar por rango de precio
-- `GET /api/products/search?minStock=xxx` - Buscar por stock mínimo
-- `PUT /api/products/{id}` - Actualizar producto
-- `DELETE /api/products/{id}` - Eliminar producto
-
-## Ejemplo de Uso
-
-Crear producto:
 ```bash
-curl -X POST http://localhost:8082/api/products \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Laptop HP","description":"Laptop de 15.6 pulgadas","price":899.99,"stock":15,"icon":"💻"}'
+docker build -t backpy-eval3 .
+docker run -p 8082:8082 --env-file .env backpy-eval3
 ```
 
-Obtener productos:
-```bash
-curl http://localhost:8082/api/products
+## CI/CD
+
+Cada push a `main` construye la imagen, la sube a ECR y fuerza un nuevo deploy en ECS via `.github/workflows/deploy.yml`.
+
+Secrets necesarios en el repositorio de GitHub:
+
+```
+AWS_ACCESS_KEY_ID
+AWS_SECRET_ACCESS_KEY
+AWS_SESSION_TOKEN
+AWS_REGION
+ECR_REPOSITORY_BACKPY
+ECS_CLUSTER
+ECS_SERVICE_BACKPY
 ```
